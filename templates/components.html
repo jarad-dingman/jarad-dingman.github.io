@@ -1,0 +1,65 @@
+{% component post_list(pages) %}
+<ul class="posts">
+  {% for page in pages %}
+  <li>
+    {% if page.date %}<time datetime="{{ page.date }}">{{ page.date | date(format="%-d %b %Y") }}</time>{% endif %}
+    <div>
+      <a href="{{ page.path }}">{{ page.title }}</a>
+      {% if page.description %}<p>{{ page.description }}</p>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endcomponent post_list %}
+
+{# Isometric drawing. Sizes are in millimetres on the board: x runs along the
+   long edge, y along the short edge, z is height. #}
+{% component pt(x, y, z) %}{{ ((x - y) * 0.866) | round(precision=2) }},{{ ((x + y) * 0.5 - z) | round(precision=2) }}{% endcomponent pt %}
+
+{% component box(x, y, w, d, h, z=0.0, kind="part") %}
+{% set x2 = x + w %}{% set y2 = y + d %}{% set top = z + h %}
+<g class="{{ kind }}">
+  <polygon class="left" points="{{ <pt x={x} y={y2} z={top} /> }} {{ <pt x={x2} y={y2} z={top} /> }} {{ <pt x={x2} y={y2} z={z} /> }} {{ <pt x={x} y={y2} z={z} /> }}"/>
+  <polygon class="right" points="{{ <pt x={x2} y={y} z={top} /> }} {{ <pt x={x2} y={y2} z={top} /> }} {{ <pt x={x2} y={y2} z={z} /> }} {{ <pt x={x2} y={y} z={z} /> }}"/>
+  <polygon class="top" points="{{ <pt x={x} y={y} z={top} /> }} {{ <pt x={x2} y={y} z={top} /> }} {{ <pt x={x2} y={y2} z={top} /> }} {{ <pt x={x} y={y2} z={top} /> }}"/>
+</g>
+{% endcomponent box %}
+
+{% component pi_board(lit) %}
+<svg viewBox="-54 -19 134 98" role="img" aria-label="Line drawing of a Raspberry Pi with {{ lit }} of its 40 GPIO pins lit, one for each post">
+  {{ <box x={0} y={0} w={85} d={56} h={1.6} z={-1.6} kind="pcb" /> }}
+  {% for hole in [[3.5, 12], [61, 12], [3.5, 52], [61, 52]] %}
+  <ellipse class="hole" cx="{{ ((hole[0] - hole[1]) * 0.866) | round(precision=2) }}" cy="{{ (hole[0] + hole[1]) * 0.5 }}" rx="2" ry="1.15"/>
+  {% endfor %}
+
+  {# GPIO header. Pin 1 is on the inner row, at the end away from the USB ports.
+     Rows are drawn wider apart than the real 2.54 mm so they don't overlap. #}
+  {{ <box x={5} y={1} w={51} d={6.6} h={1.8} kind="socket" /> }}
+  {% for col in range(end=20) %}
+    {% for row in [1, 0] %}
+    {% set n = col * 2 + row %}
+    {% set x = 6.4 + col * 2.54 %}
+    {% set y = 6.2 - row * 3.81 %}
+    {% set sx = ((x - y) * 0.866) | round(precision=2) %}
+    {% set sy = ((x + y) * 0.5 - 1.8) | round(precision=2) %}
+    <path class="pin{% if n < lit %} on{% endif %}" d="M{{ sx }} {{ sy }}v-2.6"/>
+    {% endfor %}
+  {% endfor %}
+
+  {{ <box x={8} y={22} w={12} d={10} h={1.2} /> }}
+  {{ <box x={26} y={20} w={15} d={15} h={2} /> }}
+  {{ <box x={46} y={20} w={10} d={14} h={1.2} /> }}
+  {{ <box x={68} y={2} w={19} d={15} h={9} kind="port" /> }}
+  {{ <box x={68} y={20.5} w={19} d={14} h={9} kind="port" /> }}
+  {{ <box x={66} y={38} w={21} d={15.5} h={8.5} kind="port" /> }}
+  {{ <box x={7} y={50} w={9} d={7.5} h={3} kind="port" /> }}
+  {{ <box x={23} y={50} w={7} d={7.5} h={3} kind="port" /> }}
+  {{ <box x={36} y={50} w={7} d={7.5} h={3} kind="port" /> }}
+
+  <g class="callout">
+    <path d="M27 12V-9H31"/><text x="32.5" y="-7.8">GPIO header</text>
+    <path d="M-39.8 34.5V58H-36"/><text x="-34.5" y="59.2">Power</text>
+    <path d="M35.7 66.4V73H40"/><text x="41.5" y="74.2">Ethernet</text>
+  </g>
+</svg>
+{% endcomponent pi_board %}

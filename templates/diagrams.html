@@ -1,0 +1,149 @@
+{# Diagrams and notes for use inside posts.
+   Keep blank lines out of the HTML: Markdown treats one as the end of the block. #}
+
+{% component todo(say: string) %}
+<aside class="todo"><b>To write</b> {{ say }}</aside>
+{% endcomponent todo %}
+
+{# A short aside. Put it at the end of a paragraph, on the same line: it sits in the
+   margin on wide screens and under the paragraph everywhere else. #}
+{% component note(say: string) %}<span class="note" role="note">{{ say }}</span>{% endcomponent note %}
+
+{# A factory seen from the front. lit: which of the six windows (0 to 5) have a person in them. #}
+{% component factory(lit) %}
+<svg viewBox="0 0 140 90" aria-hidden="true">
+<path class="wall" d="M108 6h9v32h-9z"/>
+<path class="wall" d="M14 40V24L42 40V24L70 40V24L98 40V24L126 40V84H14Z"/>
+{%- for i in range(end=6) %}
+{%- set x = 22 + i * 17 %}
+<rect class="window{% if i in lit %} lit{% endif %}" x="{{ x }}" y="47" width="11" height="14"/>
+{%- if i in lit %}
+<path class="worker" d="M{{ x + 1.5 }} 61a4 4.6 0 0 1 8 0zM{{ x + 3.4 }} 53.4a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0z"/>
+{%- endif %}
+{%- endfor %}
+<path class="lines" d="M62 84V68H78V84M62 72H78M62 76H78M62 80H78M4 84H136"/>
+</svg>
+{% endcomponent factory %}
+
+{# The same building, put together by nobody in particular. #}
+{% component dark_factory() %}
+<svg viewBox="0 0 140 90" aria-hidden="true">
+<path class="wall" d="M105 50L109.5 12L117.5 13L114 50Z"/>
+<path class="wall" d="M14 84L15.5 41V28L42 41.5L41.5 22L70 43L70.5 31L97 42L96.5 35L126 44.5L124 84Z"/>
+<rect class="window" x="22" y="48" width="11" height="14" transform="rotate(-3 27 55)"/>
+<rect class="window" x="38" y="52" width="10" height="11"/>
+<rect class="window" x="57" y="47" width="9" height="15" transform="rotate(3 61 54)"/>
+<rect class="window" x="89" y="52" width="13" height="11" transform="rotate(-4 95 57)"/>
+<rect class="window" x="107" y="50" width="9" height="14"/>
+<path class="lines" d="M65 80L64.5 67L81 68.2L80.5 80.6ZM64.6 71L80.9 72.6M64.8 76L80.7 75.6M4 84H136"/>
+</svg>
+{% endcomponent dark_factory %}
+
+{% component two_factories() %}
+<figure class="plate">
+<div class="factories">
+<div>{{ <dark_factory /> }}<strong>Dark factory</strong><span>Nobody home</span></div>
+<div>{{ <factory lit={[0, 2, 5]} /> }}<strong>Kaizel</strong><span>Someone home where it matters</span></div>
+</div>
+<figcaption><span>Same assembly line, different lighting bill</span></figcaption>
+</figure>
+{% endcomponent two_factories %}
+
+{# Two big numbers side by side. Use it rarely. #}
+{% component versus(before: string, before_note: string, after: string, after_note: string) %}
+<div class="versus">
+<p><b>{{ before }}</b><span>{{ before_note }}</span></p>
+<p><b>{{ after }}</b><span>{{ after_note }}</span></p>
+</div>
+{% endcomponent versus %}
+
+{# Cards for things that broke. items: a list of {title, happened, cause, changed}. #}
+{% component incidents(items) %}
+{%- for item in items %}
+<section class="incident">
+<h3>{{ item.title }}</h3>
+<dl>
+<div><dt>What happened</dt><dd>{{ item.happened | markdown(inline=true) | safe }}</dd></div>
+<div><dt>What it was</dt><dd>{{ item.cause | markdown(inline=true) | safe }}</dd></div>
+<div><dt>What changed</dt><dd>{{ item.changed | markdown(inline=true) | safe }}</dd></div>
+</dl>
+</section>
+{%- endfor %}
+{% endcomponent incidents %}
+
+{# steps: a list of {name, who, note}. loop: optional label for a line back to
+   the start. Five or six steps fit best. #}
+{% component factory_line(steps, caption: string, loop: string = "") %}
+<figure class="plate wide">
+<div class="line" style="--n: {{ steps | length }}">
+<ol>
+{%- for step in steps %}
+<li{% if step.who == "Person" %} class="person"{% endif %}><span class="who">{{ step.who }}</span><strong>{{ step.name }}</strong><span>{{ step.note }}</span></li>
+{%- endfor %}
+</ol>
+{%- if loop %}
+<p class="loop"><span>{{ loop }}</span></p>
+{%- endif %}
+</div>
+<figcaption><span>{{ caption }}</span><span>Outlined stages need a person</span></figcaption>
+</figure>
+{% endcomponent factory_line %}
+
+{# Kaizel's own map, for exactly eleven steps. On wide screens it is a 4 by 3 grid:
+     Ask         Research    Design      Design check
+     Triage      Right-size  (skip)      Plan
+     Merge       Ship        Verify      Build
+   "from" is the side each step's arrow comes in on. On phones it is one column. #}
+{% component factory_map(steps, skip: string, again: string, caption: string) %}
+{% set from = ["none", "top", "left", "bottom", "left", "left", "top", "top", "right", "right", "right"] %}
+<figure class="plate wide">
+<div class="line map">
+<ol>
+{%- for step in steps %}
+<li class="from-{{ from[loop.index0] }}{% if step.who == "Person" %} person{% endif %}"><span class="who">{{ step.who }}</span><strong>{{ step.name }}</strong><span>{{ step.note }}</span></li>
+{%- endfor %}
+</ol>
+<p class="shortcut"><span>{{ skip }}</span></p>
+<p class="again"><span>{{ again }}</span></p>
+</div>
+<figcaption><span>{{ caption }}</span><span>Outlined stages need a person</span></figcaption>
+</figure>
+{% endcomponent factory_map %}
+
+{# members: a list of {name, when, what}, plus urgent = true to outline one. Three fit best. #}
+{% component crew(members, caption: string) %}
+<figure class="plate">
+<ol class="crew">
+{%- for member in members %}
+<li{% if member.urgent %} class="urgent"{% endif %}><span class="who">{{ member.when }}</span><strong>{{ member.name }}</strong><span>{{ member.what }}</span></li>
+{%- endfor %}
+</ol>
+<figcaption><span>{{ caption }}</span></figcaption>
+</figure>
+{% endcomponent crew %}
+
+{# events: a list of {when, lane, what}, where lane is "org" (left) or "me" (right). #}
+{% component timeline(events, left: string, right: string, caption: string) %}
+<figure class="plate">
+<div class="timeline">
+<p class="lanes"><span>{{ left }}</span><span>{{ right }}</span></p>
+<ol>
+{%- for event in events %}
+<li class="{{ event.lane }}"><span class="who">{{ event.when }}</span><span>{{ event.what }}</span></li>
+{%- endfor %}
+</ol>
+</div>
+<figcaption><span>{{ caption }}</span></figcaption>
+</figure>
+{% endcomponent timeline %}
+
+{# Kaizen and Kaisel are both six letters, so they line up. #}
+{% component kaizel_name() %}
+<figure class="plate">
+<div class="letters" role="img" aria-label="Kaizen gives the Z and Kaisel gives the L, which makes Kaizel">
+<p><span>K</span><span>a</span><span>i</span><b>z</b><span>e</span><span>n</span><small>Always improving</small></p>
+<p><span>K</span><span>a</span><span>i</span><span>s</span><span>e</span><b>l</b><small>A wyvern</small></p>
+<p class="sum"><span>K</span><span>a</span><span>i</span><b>z</b><span>e</span><b>l</b><small>A factory, somehow</small></p>
+</div>
+</figure>
+{% endcomponent kaizel_name %}

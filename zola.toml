@@ -1,0 +1,23 @@
+# GitHub Pages uses this address. deploy.sh swaps in your Pi's.
+base_url = "https://jarad-dingman.github.io"
+title = "jarad-dingman"
+description = "Notes on networking and AI tooling."
+default_language = "en"
+
+generate_feeds = true
+feed_filenames = ["atom.xml"]
+
+taxonomies = [{ name = "tags", feed = false }]
+
+[markdown]
+smart_punctuation = true
+external_links_target_blank = false
+
+[markdown.highlighting]
+light_theme = "github-light"
+dark_theme = "github-dark-default"
+
+[extra]
+# Home page headline. Text in *asterisks* is set in italic, in the accent color.
+headline = "It worked before I *touched* it."
+intro = "Notes on networking and AI tooling."

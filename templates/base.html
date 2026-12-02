@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ config.title }}{% endblock title %}</title>
+  <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}">
+  <script>
+    // Apply a saved theme before the page paints. Without one, the system setting wins.
+    try { document.documentElement.dataset.mode = localStorage.getItem("mode") || ""; } catch {}
+    // Draw the grid in on the first page of a visit only.
+    try {
+      if (!sessionStorage.getItem("drawn")) document.documentElement.dataset.draw = "";
+      sessionStorage.setItem("drawn", "1");
+    } catch {}
+  </script>
+  <link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v={{ get_hash(path="style.css", sha_type=256, base64=false) }}">
+  <script defer src="/packets.js?v={{ get_hash(path="packets.js", sha_type=256, base64=false) }}"></script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="{{ config.title }}" href="/atom.xml">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar">
+    <div class="wrap">
+      <a class="site" href="/">{{ config.title }}</a>
+      <nav aria-label="Site">
+        <a href="/library/">Library</a>
+        <a href="/tags/">Tags</a>
+        <a href="/atom.xml">RSS</a>
+        <button id="mode" type="button" hidden></button>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    {% block content %}{% endblock content %}
+  </main>
+  <script>
+    (() => {
+      const root = document.documentElement, button = document.getElementById("mode");
+      const system = matchMedia("(prefers-color-scheme: dark)");
+      const isDark = () => root.dataset.mode ? root.dataset.mode === "dark" : system.matches;
+      const label = () => {
+        button.textContent = isDark() ? "Light" : "Dark";
+        button.setAttribute("aria-label", `${button.textContent} theme`);
+      };
+      button.addEventListener("click", () => {
+        root.dataset.mode = isDark() ? "light" : "dark";
+        try { localStorage.setItem("mode", root.dataset.mode); } catch {}
+        label();
+      });
+      system.addEventListener("change", label);
+      label();
+      button.hidden = false;
+    })();
+  </script>
+</body>
+</html>

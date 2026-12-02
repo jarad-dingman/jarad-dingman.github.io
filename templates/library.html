@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
+{% block description %}{{ page.description }}{% endblock description %}
+
+{% block content %}
+<h1>{{ page.title }}</h1>
+<div class="lede">{{ page.content | safe }}</div>
+{# Headings follow the order types first appear in library.md. #}
+{% set shelves = page.extra.entries | group_by(attribute="type") %}
+{% for type in [entry.type for entry in page.extra.entries] | unique %}
+<section class="shelf">
+  <h2>{{ type }}</h2>
+  <ul class="posts">
+    {% for entry in shelves[type] | sort(attribute="use") %}
+    <li>
+      <span class="use">{{ entry.use }}</span>
+      <div>
+        <a href="{{ entry.url }}">{{ entry.name }}</a>
+        <p>{{ entry.note }}</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endblock content %}

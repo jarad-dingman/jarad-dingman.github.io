@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% set posts = get_section(path="posts/_index.md") %}
+{% set count = posts.pages | length %}
+<div class="intro">
+  <div>
+    <h1>{{ config.extra.headline | markdown(inline=true) | safe }}</h1>
+    <p class="lede">{{ config.extra.intro }}</p>
+  </div>
+  <figure class="plate">
+    {{ <pi_board lit={count if count < 40 else 40} /> }}
+    <figcaption><span>The server, eventually</span><span>One lit pin per post</span></figcaption>
+  </figure>
+</div>
+
+<section aria-label="Posts">
+  {% if posts.pages %}
+  {{ <post_list pages={posts.pages} /> }}
+  {% else %}
+  <p>No posts yet. Add a Markdown file to <code>content/posts</code> to publish the first one.</p>
+  {% endif %}
+</section>
+{% endblock content %}
