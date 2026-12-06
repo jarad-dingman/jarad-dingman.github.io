@@ -204,7 +204,7 @@ pre code[data-lang]::before { content: attr(data-lang); display: block; margin-b
 .wide-table td:first-child { color: var(--ink); }
 
 /* Margin notes: under the paragraph, or beside it when there's room */
-.prose p { position: relative; }
+.prose :is(p, li) { position: relative; }
 .note { display: block; margin-top: 0.9rem; padding-left: 0.9rem; border-left: 1px solid var(--accent); font-size: 0.875rem; line-height: 1.55; color: var(--muted); }
 @media (min-width: 70rem) {
   .note { position: absolute; top: 0.4rem; left: calc(100% + 2rem); width: 12.5rem; margin: 0; }
