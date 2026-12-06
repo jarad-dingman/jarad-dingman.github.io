@@ -2,13 +2,13 @@
 title = "Building Dingbat"
 date = 2026-12-06
 description = "A Muse-like assistant for two people, on a local model, with only the integrations we use."
-draft = true
 [taxonomies]
 tags = ["dingbat", "agents", "local-models"]
 +++
 
-**Dingbat is a private assistant for my wife and me.** It's my own take on Meta's Muse, built to run on hardware I own, with only the integrations we actually use. It is not a chatbot, and it is not a general-purpose agent: it's an assistant for two people, with a memory, a to-do list, a grocery list and a morning brief.
+{{ <note say="Work in progress — this is a first draft and the details will change." /> }}
 
+**Dingbat is a private assistant for my wife and me.** It's my own take on Meta's Muse, built to run on hardware I own, with only the integrations we actually use. It is not a chatbot, and it is not a general-purpose agent: it's an assistant for two people, with a memory, a to-do list, a grocery list and a morning brief. 
 {{ todo(say="What the morning brief actually says today — it's a feature on the list, but the details are still to come.") }}
 
 ## The model
