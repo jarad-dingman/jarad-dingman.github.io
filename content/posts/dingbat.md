@@ -9,7 +9,7 @@ tags = ["dingbat", "agents", "local-models"]
 {{ <note say="Work in progress — this is a first draft and the details will change." /> }}
 
 **Dingbat is a private assistant for my wife and me.** It's my own take on Meta's Muse, built to run on hardware I own, with only the integrations we actually use. It is not a chatbot, and it is not a general-purpose agent: it's an assistant for two people, with a memory, a to-do list, a grocery list and a morning brief. 
-{{ todo(say="What the morning brief actually says today — it's a feature on the list, but the details are still to come.") }}
+{{ <todo say="What the morning brief actually says today — it's a feature on the list, but the details are still to come." /> }}
 
 ## The model
 
@@ -26,7 +26,7 @@ Every request becomes a **ticket** with its full history, so I can see what it d
 - **Web search and page fetching**, through DuckDuckGo.
 - **GitHub**, through its own GitHub App. It clones repos into a Docker sandbox with no network access and no credentials, works there, and opens pull requests. It never merges: I do. This post is the first real test of that. {{ <note say="The sandbox is the whole point. A coding agent with network and credentials is a loaded gun." /> }}
 - **Google Calendar, Gmail and Drive**: next on the list.
-- **Raspberry Pis around the house**, over Tailscale, for host checks. {{ todo(say="Which Pis, and what checks run on them — not written down yet.") }}
+- **Raspberry Pis around the house**, over Tailscale, for host checks. {{ <todo say="Which Pis, and what checks run on them — not written down yet." /> }}
 
 ## Guardrails
 
